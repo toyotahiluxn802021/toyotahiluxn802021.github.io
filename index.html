@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Selah — Daily Christian Rule of Life &amp; Prayer Companion</title>
+  <meta name="description" content="An offline-first daily rhythm of prayer, Examen, 30-day balanced Scripture reading, personal intercession, and historic Christian creeds." />
+  <meta name="theme-color" content="#8a5a2b" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#14171a" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Selah" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appRoot">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20M6 8h12"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Selah</h1>
+          <p>Daily Prayer, Scripture, Intercession &amp; Historic Faith</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="installAppBtn" class="btn-sage hidden" title="Install Selah as an app on your device">
+          Install App
+        </button>
+        <button type="button" id="soundToggleBtn" title="Toggle stillness chime sound">
+          <span id="soundIcon"></span>
+          <span id="soundLabel">Chime: On</span>
+        </button>
+        <button type="button" id="themeToggleBtn" title="Switch between Sanctuary (Light) and Vespers (Dark)">
+          <span id="themeIcon"></span>
+          <span id="themeLabel">Vespers</span>
+        </button>
+        <button type="button" id="exportBtn" title="Download your prayer list and journal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export
+        </button>
+      </div>
+    </header>
+
+    <div id="iosInstallBanner" class="install-banner hidden">
+      <span style="font-size:0.86rem;"><strong>Install Selah on iPhone/iPad:</strong> Tap the Share button, then choose <strong>Add to Home Screen</strong> for offline access.</span>
+      <button type="button" id="dismissIosBannerBtn" class="btn-sm">Dismiss</button>
+    </div>
+
+    <nav class="nav-tabs" role="tablist" aria-label="Companion Sections">
+      <button type="button" class="nav-tab active" data-tab="pray" role="tab" aria-selected="true">Pray &amp; Examen</button>
+      <button type="button" class="nav-tab" data-tab="scripture" role="tab" aria-selected="false">Daily Scripture</button>
+      <button type="button" class="nav-tab" data-tab="intercede" role="tab" aria-selected="false">Intercession</button>
+      <button type="button" class="nav-tab" data-tab="creeds" role="tab" aria-selected="false">Historic Creeds</button>
+    </nav>
+
+    <section id="tab-pray" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Daily Rhythm of Prayer</h2>
+              <p class="card-subtitle" id="rhythmSubtitle">Anchor your day in stillness and trust.</p>
+            </div>
+          </div>
+          <div class="pill-row" id="rhythmPills">
+            <button type="button" class="pill" data-rhythm="morning">Morning</button>
+            <button type="button" class="pill" data-rhythm="midday">Midday</button>
+            <button type="button" class="pill" data-rhythm="evening">Evening</button>
+          </div>
+          <div id="rhythmContent"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Be Still — Silence &amp; Breath</h2>
+              <p class="card-subtitle">“Be still, and know that I am God.” (Psalm 46:10)</p>
+            </div>
+          </div>
+          <div class="timer-box">
+            <div class="timer-ring" id="timerRing">
+              <div class="timer-time" id="timerDisplay">03:00</div>
+              <div class="timer-label" id="timerStatus">Ready</div>
+            </div>
+            <div class="pill-row" id="timerPresets">
+              <button type="button" class="pill" data-mins="1">1 min</button>
+              <button type="button" class="pill active" data-mins="3">3 min</button>
+              <button type="button" class="pill" data-mins="5">5 min</button>
+              <button type="button" class="pill" data-mins="10">10 min</button>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+              <button type="button" class="btn-primary" id="timerStartBtn">Start Stillness</button>
+              <button type="button" id="timerResetBtn">Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">The Lord’s Prayer</h2>
+            <p class="card-subtitle">Matthew 6:9–13 (World English Bible) — The model Jesus gave every disciple</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-sm" id="lordsPrayerModeBtn">Phrase-by-Phrase</button>
+            <button type="button" class="btn-sm" id="copyLordsPrayerBtn">Copy</button>
+          </div>
+        </div>
+        <div id="lordsPrayerBody"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Daily Examen &amp; Prayer Journal</h2>
+            <p class="card-subtitle">Reflect with honesty, gratitude, and grace — saved privately on your device.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="examen-step">
+              <strong>1. Give Thanks</strong>
+              <span>Name two specific gifts from today—ordinary or unexpected—and thank God for them.</span>
+            </div>
+            <div class="examen-step">
+              <strong>2. Ask for Light</strong>
+              <span>Invite the Holy Spirit to help you see your day with truth and gentleness.</span>
+            </div>
+            <div class="examen-step">
+              <strong>3. Review the Day</strong>
+              <span>Where did you sense God’s peace or love? Where did you feel hurried, anxious, or distant?</span>
+            </div>
+            <div class="examen-step">
+              <strong>4. Receive Mercy</strong>
+              <span>Confess any shortcomings honestly and receive God’s forgiveness in Christ.</span>
+            </div>
+            <div class="examen-step">
+              <strong>5. Look Ahead in Hope</strong>
+              <span>Ask for grace, wisdom, and love for one person or task tomorrow.</span>
+            </div>
+          </div>
+          <div>
+            <label for="journalInput" style="display:block; font-size:0.86rem; font-weight:600; margin-bottom:6px;">Today’s Reflection</label>
+            <textarea id="journalInput" placeholder="Write a prayer, gratitude, or reflection from your Examen..."></textarea>
+            <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+              <button type="button" class="btn-primary" id="saveJournalBtn">Save Reflection</button>
+            </div>
+            <div style="margin-top:16px;">
+              <div style="font-size:0.84rem; font-weight:700; color:var(--text-muted); margin-bottom:6px;">Recent Entries</div>
+              <div id="journalList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-scripture" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">30-Day Balanced Bread Reading Plan</h2>
+            <p class="card-subtitle">Four daily tracks—Gospels, Psalms, Proverbs, and Epistles—to nourish your soul.</p>
+          </div>
+          <button type="button" class="btn-sm btn-sage" id="nextUnreadDayBtn">Jump to Next Unread</button>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-box">
+            <div class="stat-val" id="readingPct">0%</div>
+            <div class="stat-lbl">30-Day Progress</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="readingCompletedCount">0 / 120</div>
+            <div class="stat-lbl">Readings Checked</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="readingDaysDone">0 / 30</div>
+            <div class="stat-lbl">Full Days Done</div>
+          </div>
+        </div>
+
+        <div class="progress-wrap" aria-label="Reading Plan Progress">
+          <div class="progress-fill" id="readingProgressBar"></div>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin:16px 0 12px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button type="button" class="btn-sm" id="prevDayBtn">&larr; Prev Day</button>
+            <strong id="currentDayLabel" style="font-family:var(--font-serif); font-size:1.08rem;">Day 1</strong>
+            <button type="button" class="btn-sm" id="nextDayBtn">Next Day &rarr;</button>
+          </div>
+          <button type="button" class="btn-sm btn-sage" id="markAllDayBtn">Check All for Today</button>
+        </div>
+
+        <div id="dayTracksContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Anchor Passages for Every Season</h2>
+            <p class="card-subtitle">Foundational Scriptures to read, memorize, and pray when life is joyful or heavy.</p>
+          </div>
+        </div>
+        <div class="pill-row" id="anchorPills">
+          <button type="button" class="pill active" data-anchor="psalm23">Psalm 23</button>
+          <button type="button" class="pill" data-anchor="beatitudes">The Beatitudes</button>
+          <button type="button" class="pill" data-anchor="cor13">1 Corinthians 13</button>
+        </div>
+        <div id="anchorContent"></div>
+      </div>
+    </section>
+
+    <section id="tab-intercede" class="tab-panel hidden">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Add a Prayer Request</h2>
+              <p class="card-subtitle">Carry one another’s burdens and remember God’s faithfulness.</p>
+            </div>
+          </div>
+          <form id="prayerForm">
+            <div style="margin-bottom:10px;">
+              <label for="prayerTitle" style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:4px;">Who or what are you praying for?</label>
+              <input type="text" id="prayerTitle" placeholder="e.g., Peace for Mom’s surgery, Wisdom at work..." required />
+            </div>
+            <div style="margin-bottom:10px;">
+              <label for="prayerCategory" style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:4px;">Category</label>
+              <select id="prayerCategory">
+                <option value="Family & Friends">Family &amp; Friends</option>
+                <option value="Healing & Comfort">Healing &amp; Comfort</option>
+                <option value="Guidance & Wisdom">Guidance &amp; Wisdom</option>
+                <option value="Church & World">Church &amp; World</option>
+                <option value="Gratitude & Praise">Gratitude &amp; Praise</option>
+              </select>
+            </div>
+            <div style="margin-bottom:12px;">
+              <label for="prayerNotes" style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:4px;">Notes or Scripture to pray (optional)</label>
+              <textarea id="prayerNotes" style="min-height:68px;" placeholder="e.g., Praying Philippians 4:6–7 over this situation..."></textarea>
+            </div>
+            <button type="submit" class="btn-primary">Add to Prayer List</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Prayer Summary</h2>
+              <p class="card-subtitle">“Pray without ceasing.” (1 Thessalonians 5:17)</p>
+            </div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-box">
+              <div class="stat-val" id="statActivePrayers">0</div>
+              <div class="stat-lbl">Active Requests</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="statAnsweredPrayers">0</div>
+              <div class="stat-lbl">Answered</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="statTotalTimesPrayed">0</div>
+              <div class="stat-lbl">Times Prayed</div>
+            </div>
+          </div>
+          <p class="muted" style="margin:0;">
+            Tap <strong>Prayed Today</strong> as you lift each person or need to God. When a prayer is answered, move it to your <strong>Answered</strong> log as a lasting testimony of God’s care.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Your Prayer &amp; Testimony Wall</h2>
+          </div>
+          <div class="pill-row" id="prayerFilterPills" style="margin-bottom:0;">
+            <button type="button" class="pill active" data-filter="active">Active</button>
+            <button type="button" class="pill" data-filter="answered">Answered</button>
+            <button type="button" class="pill" data-filter="all">All</button>
+          </div>
+        </div>
+        <div id="prayerListContainer"></div>
+      </div>
+    </section>
+
+    <section id="tab-creeds" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">The Historic Christian Creeds</h2>
+            <p class="card-subtitle">Shared confessions uniting Catholic, Orthodox, and Protestant believers across centuries.</p>
+          </div>
+        </div>
+        <div class="pill-row" id="creedPills">
+          <button type="button" class="pill active" data-creed="apostles">Apostles’ Creed</button>
+          <button type="button" class="pill" data-creed="nicene">Nicene Creed (381)</button>
+        </div>
+        <div id="creedContent"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <h3 id="confirmTitle" style="margin:0 0 8px; font-family:var(--font-serif);">Remove Prayer Request?</h3>
+      <p id="confirmMessage" class="muted" style="margin:0 0 16px;">Are you sure you want to remove this prayer from your list?</p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" id="confirmCancelBtn">Cancel</button>
+        <button type="button" class="btn-danger" id="confirmOkBtn">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
